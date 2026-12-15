@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bangla Sentiment Analyzer — বাংলা ফিডব্যাক বিশ্লেষণ (ডেমো)</title>
+<meta name="description" content="Classify Bangla and Banglish customer feedback as positive, negative or neutral, with aspect breakdown for delivery, price, quality, service and payment. Honest lexicon-based demo by Yeasin Ahammed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f46e5'/%3E%3Cpath d='M14 42c6-14 10-20 18-20s12 6 18 20' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR10JV6SPK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR10JV6SPK');
+</script>
+<style>
+  :root{
+    --indigo:#4f46e5; --indigo-dark:#3730a3; --violet:#7c3aed;
+    --ink:#17172e; --muted:#5d5d78; --line:#e2e2f0;
+    --bg:#f4f4fb; --card:#fff; --amber:#b45309; --amber-bg:#fef3c7;
+    --pos:#15803d; --pos-bg:#dcfce7; --neg:#b91c1c; --neg-bg:#fee2e2;
+    --neu:#475569; --neu-bg:#e2e8f0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(120deg,var(--indigo-dark),var(--indigo) 55%,var(--violet));color:#fff;padding:26px 20px 22px}
+  .wrap{max-width:1120px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:27px;flex:0 0 auto}
+  h1{font-size:29px;line-height:1.15}
+  .subtitle{opacity:.92;font-size:15.5px;margin-top:2px}
+  .demo-badge{margin-left:auto;background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  main{padding:20px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px}
+  .card h2{font-size:17px;margin-bottom:6px;color:var(--indigo-dark)}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:12px}
+  textarea{width:100%;min-height:104px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;resize:vertical;background:#fbfbff}
+  textarea:focus{outline:2px solid var(--indigo);border-color:transparent}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button{font:inherit;font-weight:700;border-radius:12px;padding:11px 18px;cursor:pointer;border:1.5px solid var(--indigo)}
+  .primary{background:var(--indigo);color:#fff}
+  .primary:hover{background:var(--indigo-dark)}
+  .ghost{background:#fff;color:var(--indigo-dark)}
+  .ghost:hover{background:#eef2ff}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{border:1px solid var(--line);background:#f8f8ff;color:var(--ink);font-weight:500;font-size:13.5px;padding:7px 12px;border-radius:999px;cursor:pointer;text-align:left}
+  .chip:hover{border-color:var(--indigo)}
+  .result{display:none;margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfbff}
+  .result.show{display:block}
+  .verdict{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .label{font-size:20px;font-weight:800;padding:6px 16px;border-radius:999px}
+  .label.positive{background:var(--pos-bg);color:var(--pos)}
+  .label.negative{background:var(--neg-bg);color:var(--neg)}
+  .label.neutral{background:var(--neu-bg);color:var(--neu)}
+  .score{color:var(--muted);font-size:14px}
+  .meter{height:12px;border-radius:999px;background:linear-gradient(90deg,#f87171,#e2e8f0 50%,#4ade80);position:relative;margin:16px 0 6px}
+  .needle{position:absolute;top:-4px;width:4px;height:20px;border-radius:2px;background:var(--ink);transform:translateX(-50%);transition:left .35s ease}
+  .meter-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+  .highlighted{margin-top:14px;font-size:16.5px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+  mark{padding:1px 5px;border-radius:6px;font-weight:700}
+  mark.p{background:var(--pos-bg);color:var(--pos)}
+  mark.n{background:var(--neg-bg);color:var(--neg)}
+  .why{margin-top:12px;font-size:14px;color:var(--muted)}
+  .why b{color:var(--ink)}
+  .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tag{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:#eef2ff;color:var(--indigo-dark)}
+  .tag.neg{background:var(--neg-bg);color:var(--neg)}
+  .tag.pos{background:var(--pos-bg);color:var(--pos)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .stat{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .stat .num{font-size:30px;font-weight:800;line-height:1.1}
+  .stat .cap{font-size:13px;color:var(--muted)}
+  .stat.pos .num{color:var(--pos)} .stat.neg .num{color:var(--neg)} .stat.neu .num{color:var(--neu)}
+  .bar{display:flex;height:16px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+  .bar div{transition:width .35s ease}
+  .bar .bp{background:#4ade80}.bar .bn{background:#f87171}.bar .bu{background:#cbd5e1}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-size:13px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{padding:8px 14px;font-size:14px}
+  .filters button.active{background:var(--indigo);color:#fff}
+  .review{border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;background:#fff}
+  .review .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+  .pill{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+  .pill.positive{background:var(--pos-bg);color:var(--pos)}
+  .pill.negative{background:var(--neg-bg);color:var(--neg)}
+  .pill.neutral{background:var(--neu-bg);color:var(--neu)}
+  .review .src{font-size:12.5px;color:var(--muted)}
+  .review p{font-size:15.5px}
+  .urgent{border-left:5px solid #ef4444}
+  .small{font-size:13px;color:var(--muted)}
+  footer{padding:8px 20px 34px;text-align:center;color:var(--muted);font-size:14px}
+  footer a{color:var(--indigo-dark);font-weight:700;text-decoration:none}
+  @media(max-width:840px){
+    .layout{grid-template-columns:1fr}
+    h1{font-size:24px}
+    .demo-badge{margin-left:0}
+    main{padding:14px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <div class="logo" aria-hidden="true">💬</div>
+    <div>
+      <h1>Bangla Sentiment Analyzer</h1>
+      <p class="subtitle">বাংলা ও Banglish কাস্টমার ফিডব্যাক — positive, negative নাকি neutral?</p>
+    </div>
+    <span class="demo-badge">ডেমো · Sample data</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <div>
+      <section class="card">
+        <h2>একটা ফিডব্যাক বিশ্লেষণ করুন</h2>
+        <p class="hint">বাংলা, Banglish (Roman Bangla) বা English — যেকোনোটা লিখুন। কোন শব্দের কারণে রায়টা এলো, সেটাও দেখানো হবে।</p>
+        <textarea id="input" placeholder="যেমন: ডেলিভারি খুব দ্রুত ছিল, কিন্তু দামটা একটু বেশি মনে হয়েছে।"></textarea>
+        <div class="row">
+          <button class="primary" id="analyzeBtn">বিশ্লেষণ করুন</button>
+          <button class="ghost" id="addBtn">তালিকায় যোগ করুন</button>
+        </div>
+        <div class="chips" id="examples"></div>
+
+        <div class="result" id="result" aria-live="polite">
+          <div class="verdict">
+            <span class="label" id="rLabel"></span>
+            <span class="score" id="rScore"></span>
+          </div>
+          <div class="meter"><div class="needle" id="needle"></div></div>
+          <div class="meter-labels"><span>Negative</span><span>Neutral</span><span>Positive</span></div>
+          <p class="highlighted" id="rHighlighted"></p>
+          <p class="why" id="rWhy"></p>
+          <div class="tags" id="rAspects"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>ফিডব্যাক তালিকা</h2>
+        <p class="hint">নিচের রিভিউগুলো <b>কাল্পনিক sample data</b> — কোনো আসল কাস্টমারের লেখা নয়। নিজের লেখা যোগ করলে সেটাও এই তালিকায় আসবে (শুধু আপনার ব্রাউজারেই থাকে)।</p>
+        <div class="filters" id="filters">
+          <button data-f="all" class="active">সব</button>
+          <button data-f="positive">Positive</button>
+          <button data-f="negative">Negative</button>
+          <button data-f="neutral">Neutral</button>
+        </div>
+        <div id="reviews"></div>
+        <div class="row">
+          <button class="ghost" id="csvBtn">CSV ডাউনলোড</button>
+          <button class="ghost" id="resetBtn">Sample data-তে ফিরুন</button>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card">
+        <h2>সারসংক্ষেপ</h2>
+        <p class="hint">তালিকার সব ফিডব্যাক মিলিয়ে।</p>
+        <div class="stats">
+          <div class="stat pos"><div class="num" id="cPos">0</div><div class="cap">Positive</div></div>
+          <div class="stat neg"><div class="num" id="cNeg">0</div><div class="cap">Negative</div></div>
+          <div class="stat neu"><div class="num" id="cNeu">0</div><div class="cap">Neutral</div></div>
+        </div>
+        <div class="bar"><div class="bp" id="bPos"></div><div class="bn" id="bNeg"></div><div class="bu" id="bNeu"></div></div>
+        <p class="small" id="summaryLine"></p>
+      </section>
+
+      <section class="card">
+        <h2>বিষয় অনুযায়ী (Aspect)</h2>
+        <p class="hint">কোন বিষয়ে অভিযোগ বেশি, কোনটায় প্রশংসা — বাক্যের অংশ ধরে আলাদা করে হিসাব করা।</p>
+        <table>
+          <thead><tr><th>বিষয়</th><th>উল্লেখ</th><th>Positive</th><th>Negative</th></tr></thead>
+          <tbody id="aspectBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>আগে দেখুন — Negative ফিডব্যাক</h2>
+        <p class="hint">সাপোর্ট টিমের action queue-এর মতো: সবচেয়ে negative গুলো আগে।</p>
+        <div id="urgent"></div>
+      </section>
+
+      <section class="card">
+        <h2>কীভাবে কাজ করে?</h2>
+        <p class="hint" style="margin-bottom:0">
+          এটা একটা <b>lexicon-based (শব্দভান্ডার-ভিত্তিক) ডেমো</b> — কোনো ML মডেল নয়।
+          বাংলা, Banglish ও English ইতিবাচক/নেতিবাচক শব্দের তালিকার সঙ্গে মিলিয়ে স্কোর দেওয়া হয়।
+          “না / নাই / na / nai / not” থাকলে অর্থ উল্টে যায় (যেমন “ভালো না” = negative),
+          আর “খুব / অনেক / khub / very” থাকলে ওজন বাড়ে।
+          ব্যঙ্গ, প্রসঙ্গ বা নতুন শব্দ এটা ধরতে পারবে না — production-এ লাগবে labelled Bangla data দিয়ে
+          trained মডেল আর human review।
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built by <a href="https://yeasinahammed.com" target="_blank" rel="noopener">Yeasin Ahammed</a>
+  — Product Manager (fintech &amp; logistics), Dhaka ·
+  <a href="https://github.com/MrProbeM/bangla-sentiment-analyzer" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script>
+"use strict";
+/* ---------- Lexicon: word -> weight (positive > 0, negative < 0) ---------- */
+const LEXICON = {
+  // Bangla positive
+  "ভালো":2,"ভাল":2,"চমৎকার":3,"দারুণ":3,"অসাধারণ":3,"সুন্দর":2,"খুশি":2,"সন্তুষ্ট":2,
+  "ধন্যবাদ":2,"দ্রুত":2,"সহজ":2,"সস্তা":2,"কম":1,"উপকারী":2,"ভদ্র":2,
+  "পছন্দ":2,"মজা":2,"আরাম":2,"নিরাপদ":2,"বিশ্বাস":2,"সেরা":3,"পারফেক্ট":3,"ঠিকঠাক":1,
+  "ঝামেলাহীন":2,"সময়মতো":2,"পরিষ্কার":1,"মানসম্মত":2,"লাভ":1,"সুবিধা":2,"হেল্পফুল":2,
+  // Bangla negative
+  "খারাপ":-2,"বাজে":-3,"ভয়ংকর":-3,"সমস্যা":-2,"ঝামেলা":-2,"দেরি":-2,"ধীর":-2,"বেশি":-1,
+  "দামি":-2,"ব্যয়বহুল":-2,"রাগ":-2,"বিরক্ত":-2,"হতাশ":-3,"অভিযোগ":-2,"ভুল":-2,"নষ্ট":-2,
+  "বন্ধ":-1,"ব্যর্থ":-2,"কঠিন":-1,"জটিল":-1,"অসন্তুষ্ট":-3,"প্রতারণা":-3,"ঠক":-3,"হারিয়ে":-2,
+  "আসেনি":-2,"পাইনি":-2,"হয়নি":-2,"কাজ করে না":-3,"চলে না":-2,"বাজে অভিজ্ঞতা":-3,
+  // Banglish positive
+  "valo":2,"bhalo":2,"darun":3,"chomotkar":3,"osadharon":3,"sundor":2,"khushi":2,
+  "dhonnobad":2,"druto":2,"sohoj":2,"sosta":2,"upokari":2,"pochondo":2,"moja":2,
+  "sera":3,"perfect":3,"thikthak":1,"subidha":2,"helpful":2,"fast":2,"smooth":2,
+  // Banglish negative
+  "kharap":-2,"baje":-3,"somossa":-2,"jhamela":-2,"deri":-2,"dhir":-2,"dami":-2,
+  "rag":-2,"birokto":-2,"hotash":-3,"ovijog":-2,"vul":-2,"nosto":-2,"kothin":-1,
+  "jotil":-1,"protarona":-3,"painai":-2,"hoyni":-2,"aseni":-2,"slow":-2,"late":-2,"problem":-2,"issue":-1,
+  // English positive
+  "good":2,"great":3,"excellent":3,"amazing":3,"happy":2,"satisfied":2,"thanks":2,
+  "thank":1,"easy":2,"cheap":1,"love":3,"best":3,"awesome":3,"quick":2,"reliable":2,
+  // English negative
+  "bad":-2,"terrible":-3,"worst":-3,"hate":-3,"angry":-2,"disappointed":-3,"expensive":-2,
+  "broken":-2,"failed":-2,"fail":-2,"error":-2,"wrong":-2,"poor":-2,"useless":-3,"refund":-1
+};
+const NEGATORS = new Set(["না","নাই","নয়","নি","na","nai","noy","not","no","never","don't","dont","isn't","isnt"]);
+const INTENSIFIERS = new Set(["খুব","খুবই","অনেক","ভীষণ","একদম","khub","onek","bishon","ekdom","very","really","so","too"]);
+const ASPECTS = [
+  {name:"ডেলিভারি / Delivery", keys:["ডেলিভারি","delivery","পৌঁছ","পাঠানো","courier","কুরিয়ার","দেরি","deri","late"]},
+  {name:"দাম / Price", keys:["দাম","টাকা","price","dam","taka","cost","চার্জ","charge","fee","ফি","সস্তা","sosta"]},
+  {name:"মান / Quality", keys:["মান","quality","পণ্য","product","নষ্ট","nosto","ভাঙা","broken"]},
+  {name:"সার্ভিস / Support", keys:["সার্ভিস","service","সাপোর্ট","support","কাস্টমার","customer","agent","এজেন্ট","call","কল"]},
+  {name:"অ্যাপ / Payment", keys:["অ্যাপ","app","পেমেন্ট","payment","বিকাশ","bkash","নগদ","nagad","ওয়ালেট","wallet","লগইন","login"]}
+];
+
+const SAMPLE = [
+  "ডেলিভারি খুব দ্রুত ছিল, প্যাকেজিংও সুন্দর। ধন্যবাদ!",
+  "দামটা অনেক বেশি, এত টাকা দিয়ে কেনা যায় না।",
+  "app ta khub sohoj, payment o smooth. darun experience!",
+  "কাস্টমার সার্ভিসে কল করে কোনো সাহায্য পাইনি, খুব হতাশ।",
+  "পণ্যের মান ভালো, কিন্তু ডেলিভারিতে দুই দিন দেরি হয়েছে।",
+  "bKash payment fail hoyeche, taka kete niyeche. khub baje obostha.",
+  "মোটামুটি, আহামরি কিছু না।",
+  "সার্ভিস চমৎকার, এজেন্ট খুব ভদ্র ছিলেন।",
+  "delivery onek deri, ar product tao nosto chilo. ovijog korte chai.",
+  "দাম কম, মানও ভালো। আবার অর্ডার করব।",
+  "অ্যাপটা মাঝে মাঝে বন্ধ হয়ে যায়, লগইন করতে ঝামেলা হয়।",
+  "Order korechi, ekhono delivery painai. update o nai.",
+  "খুবই সন্তুষ্ট, সময়মতো ডেলিভারি পেয়েছি।",
+  "চার্জ বেশি কাটে, এটা ঠিক না।",
+  "Average service, nothing special."
+];
+
+let reviews = SAMPLE.map(t => ({text:t, sample:true}));
+let filter = "all";
+
+function tokenize(text){
+  return text.toLowerCase().replace(/[।.,;:!?()"“”'’\-–—/\\|]+/g," ").split(/\s+/).filter(Boolean);
+}
+
+/* Score one text. Negation flips the next sentiment word within 2 tokens
+   (Bangla negation usually follows: "ভালো না"); intensifier scales it. */
+function analyze(text){
+  const tokens = tokenize(text);
+  const hits = []; // {word, weight, index}
+  let score = 0;
+  for(let i=0;i<tokens.length;i++){
+    let w = LEXICON[tokens[i]];
+    if(w === undefined) continue;
+    let weight = w, note = "";
+    // intensifier before
+    if(i>0 && INTENSIFIERS.has(tokens[i-1])){ weight *= 1.6; note = "intensified"; }
+    // negation before (English/Banglish: "not good") or after (Bangla: "ভালো না")
+    const negBefore = (i>0 && NEGATORS.has(tokens[i-1])) || (i>1 && INTENSIFIERS.has(tokens[i-1]) && NEGATORS.has(tokens[i-2]));
+    const negAfter  = (i+1<tokens.length && NEGATORS.has(tokens[i+1]));
+    if(negBefore || negAfter){ weight = -weight; note = (note?note+", ":"") + "negated"; }
+    weight = Math.round(weight*10)/10;
+    score += weight;
+    hits.push({word:tokens[i], weight, index:i, note});
+  }
+  score = Math.round(score*10)/10;
+  const label = score >= 1 ? "positive" : score <= -1 ? "negative" : "neutral";
+  return {score, label, hits, tokens};
+}
+
+/* Aspect sentiment: split into clauses, score each clause, attach to aspects mentioned in it. */
+function aspectsOf(text){
+  const clauses = text.split(/[।,;.!?\n]|\bকিন্তু\b|\bতবে\b|\bbut\b|\bkintu\b/i).filter(c=>c.trim());
+  const found = new Map();
+  for(const clause of clauses){
+    const low = clause.toLowerCase();
+    const a = analyze(clause);
+    for(const asp of ASPECTS){
+      if(asp.keys.some(k => low.includes(k))){
+        const prev = found.get(asp.name) || {name:asp.name, score:0, mentions:0};
+        prev.score = Math.round((prev.score + a.score)*10)/10;
+        prev.mentions += 1;
+        found.set(asp.name, prev);
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function highlighted(text, result){
+  // mark matched words (first occurrence each, case-insensitive, whole-ish word)
+  let html = esc(text);
+  const seen = new Set();
+  for(const h of result.hits){
+    if(seen.has(h.word)) continue;
+    seen.add(h.word);
+    const cls = h.weight > 0 ? "p" : "n";
+    const re = new RegExp("(" + h.word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&") + ")", "i");
+    html = html.replace(re, '<mark class="'+cls+'">$1</mark>');
+  }
+  return html;
+}
+
+const LABEL_BN = {positive:"Positive 😊", negative:"Negative 😟", neutral:"Neutral 😐"};
+
+function showResult(text){
+  const r = analyze(text);
+  const box = document.getElementById("result");
+  box.classList.add("show");
+  const lab = document.getElementById("rLabel");
+  lab.textContent = LABEL_BN[r.label];
+  lab.className = "label " + r.label;
+  document.getElementById("rScore").textContent =
+    "স্কোর " + (r.score>0?"+":"") + r.score + " · " + r.hits.length + "টি sentiment শব্দ মিলেছে";
+  const pct = Math.max(2, Math.min(98, 50 + r.score*9));
+  document.getElementById("needle").style.left = pct + "%";
+  document.getElementById("rHighlighted").innerHTML = highlighted(text, r);
+  document.getElementById("rWhy").innerHTML = r.hits.length
+    ? "<b>কেন এই রায়:</b> " + r.hits.map(h =>
+        esc(h.word) + " (" + (h.weight>0?"+":"") + h.weight + (h.note ? ", " + h.note : "") + ")").join(" · ")
+    : "<b>কেন এই রায়:</b> পরিচিত কোনো sentiment শব্দ মেলেনি, তাই neutral। নতুন শব্দ হলে lexicon-এ যোগ করতে হবে।";
+  const asps = aspectsOf(text);
+  document.getElementById("rAspects").innerHTML = asps.map(a =>
+    '<span class="tag ' + (a.score>0?"pos":a.score<0?"neg":"") + '">' + esc(a.name) +
+    " " + (a.score>0?"+":"") + a.score + "</span>").join("");
+  return r;
+}
+
+function render(){
+  const enriched = reviews.map(r => ({...r, ...analyze(r.text), aspects: aspectsOf(r.text)}));
+  const counts = {positive:0, negative:0, neutral:0};
+  enriched.forEach(r => counts[r.label]++);
+  document.getElementById("cPos").textContent = counts.positive;
+  document.getElementById("cNeg").textContent = counts.negative;
+  document.getElementById("cNeu").textContent = counts.neutral;
+  const total = enriched.length || 1;
+  document.getElementById("bPos").style.width = counts.positive/total*100 + "%";
+  document.getElementById("bNeg").style.width = counts.negative/total*100 + "%";
+  document.getElementById("bNeu").style.width = counts.neutral/total*100 + "%";
+  document.getElementById("summaryLine").textContent =
+    "মোট " + enriched.length + "টি ফিডব্যাক · " +
+    Math.round(counts.positive/total*100) + "% positive, " +
+    Math.round(counts.negative/total*100) + "% negative, " +
+    Math.round(counts.neutral/total*100) + "% neutral";
+
+  // aspect table
+  const agg = new Map(ASPECTS.map(a => [a.name, {name:a.name, mentions:0, pos:0, neg:0}]));
+  enriched.forEach(r => r.aspects.forEach(a => {
+    const row = agg.get(a.name);
+    row.mentions += a.mentions;
+    if(a.score > 0) row.pos++; else if(a.score < 0) row.neg++;
+  }));
+  document.getElementById("aspectBody").innerHTML = [...agg.values()].map(a =>
+    "<tr><td>" + esc(a.name) + "</td><td>" + a.mentions + "</td><td>" + a.pos + "</td><td>" + a.neg + "</td></tr>"
+  ).join("");
+
+  // list
+  const shown = enriched.filter(r => filter==="all" || r.label===filter);
+  document.getElementById("reviews").innerHTML = shown.length ? shown.map(r =>
+    '<div class="review' + (r.label==="negative" ? " urgent" : "") + '">' +
+      '<div class="meta"><span class="pill ' + r.label + '">' + r.label + " " + (r.score>0?"+":"") + r.score + "</span>" +
+      '<span class="src">' + (r.sample ? "sample data" : "আপনার যোগ করা") + "</span></div>" +
+      "<p>" + highlighted(r.text, r) + "</p></div>"
+  ).join("") : '<p class="small">এই ফিল্টারে কোনো ফিডব্যাক নেই।</p>';
+
+  // urgent queue
+  const urgent = enriched.filter(r => r.label==="negative").sort((a,b)=>a.score-b.score).slice(0,4);
+  document.getElementById("urgent").innerHTML = urgent.length ? urgent.map(r =>
+    '<div class="review urgent"><div class="meta"><span class="pill negative">negative ' + r.score + '</span></div><p>' +
+    esc(r.text) + "</p></div>"
+  ).join("") : '<p class="small">কোনো negative ফিডব্যাক নেই। 🎉</p>';
+
+  return enriched;
+}
+
+const EXAMPLES = [
+  "ডেলিভারি খুব দ্রুত ছিল, কিন্তু দামটা একটু বেশি।",
+  "service ta ekdom baje, keu help kore na",
+  "পণ্যটা ভালো না, মান খারাপ।",
+  "Great app, payment was very easy. Thanks!",
+  "অর্ডার করেছি, এখনো আপডেট পাইনি।"
+];
+document.getElementById("examples").innerHTML =
+  EXAMPLES.map(e => '<button class="chip" type="button">' + esc(e) + "</button>").join("");
+document.querySelectorAll("#examples .chip").forEach((chip,i) => {
+  chip.addEventListener("click", () => {
+    document.getElementById("input").value = EXAMPLES[i];
+    showResult(EXAMPLES[i]);
+  });
+});
+
+document.getElementById("analyzeBtn").addEventListener("click", () => {
+  const t = document.getElementById("input").value.trim();
+  if(t) showResult(t);
+});
+document.getElementById("addBtn").addEventListener("click", () => {
+  const t = document.getElementById("input").value.trim();
+  if(!t) return;
+  reviews.unshift({text:t, sample:false});
+  showResult(t);
+  render();
+});
+document.getElementById("filters").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-f]");
+  if(!btn) return;
+  filter = btn.dataset.f;
+  document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("active", b===btn));
+  render();
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  reviews = SAMPLE.map(t => ({text:t, sample:true}));
+  render();
+});
+document.getElementById("csvBtn").addEventListener("click", () => {
+  const rows = [["feedback","label","score","aspects","source"]];
+  reviews.forEach(r => {
+    const a = analyze(r.text);
+    rows.push([r.text, a.label, a.score,
+      aspectsOf(r.text).map(x=>x.name+" "+x.score).join("; "),
+      r.sample ? "sample" : "user"]);
+  });
+  const csv = rows.map(row => row.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = "bangla-sentiment-results.csv"; a.click();
+  URL.revokeObjectURL(url);
+});
+
+render();
+showResult(EXAMPLES[0]);
+document.getElementById("input").value = EXAMPLES[0];
+</script>
+</body>
+</html>
