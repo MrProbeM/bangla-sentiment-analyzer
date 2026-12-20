@@ -26,6 +26,12 @@ by hand — or not reading them at all, and the angriest customers wait the long
 - **Negation and intensifier handling** — "ভালো না" (not good) flips negative,
   "not very good" flips and scales, "খুব দ্রুত" / "khub baje" weigh more than
   the plain word.
+- **Sentence-by-sentence breakdown** — multi-sentence feedback is split on
+  the Bangla danda (।), `.` `!` `?` and newlines, and each sentence gets its
+  own label, score and matched words, with a count summary (for example
+  "2 sentences · 1 positive, 1 negative — mixed"). So a review that praises
+  delivery but complains about price no longer hides behind one averaged
+  verdict. It uses the same lexicon scorer as the overall verdict.
 - **Aspect breakdown** — feedback is split into clauses, so
   "মান ভালো, কিন্তু ডেলিভারিতে দেরি" credits quality and blames delivery
   separately instead of averaging into mush.
@@ -41,7 +47,9 @@ by hand — or not reading them at all, and the angriest customers wait the long
 frameworks, no backend). Scoring is **lexicon-based**: a hand-built dictionary
 of Bangla, Banglish and English sentiment words with weights, plus rules for
 negators (না / নাই / na / nai / not …) and intensifiers (খুব / অনেক / khub /
-very …). Aspect detection matches clause text against keyword lists for
+very …). The sentence breakdown splits the text on । . ! ? and newlines
+(a decimal point between digits does not split) and runs that same scorer
+on each sentence. Aspect detection matches clause text against keyword lists for
 delivery, price, quality, service and app/payment. Everything runs client-side;
 text you type never leaves your browser.
 
